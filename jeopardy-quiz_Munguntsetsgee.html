@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⚡ Jeopardy Quiz — Team Building</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background: linear-gradient(
+          135deg,
+          #0a0a1a 0%,
+          #0d0d2b 50%,
+          #0a0a1a 100%
+        );
+        font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+      }
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+      input,
+      textarea {
+        font-family: inherit;
+      }
+
+      /* ── HEADER ── */
+      #header {
+        background: linear-gradient(90deg, #1a1a3e, #2d1b69, #1a1a3e);
+        border-bottom: 3px solid #ffd700;
+        box-shadow: 0 4px 30px #ffd70033;
+        padding: clamp(8px, 1.5vh, 16px) clamp(12px, 2vw, 24px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+      #header-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #header-logo .icon {
+        font-size: clamp(20px, 3vw, 32px);
+      }
+      #header-logo .title {
+        font-size: clamp(14px, 2vw, 22px);
+        font-weight: 900;
+        letter-spacing: 3px;
+        color: #ffd700;
+        text-transform: uppercase;
+      }
+      #header-logo .sub {
+        font-size: clamp(8px, 1vw, 11px);
+        color: #aaa;
+        letter-spacing: 2px;
+      }
+      #score-bar {
+        display: flex;
+        gap: clamp(6px, 1vw, 12px);
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .score-card {
+        padding: clamp(4px, 0.8vh, 8px) clamp(8px, 1.2vw, 16px);
+        border-radius: 10px;
+        text-align: center;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+      }
+      .score-card .team-turn {
+        font-size: clamp(7px, 0.8vw, 10px);
+        letter-spacing: 1px;
+      }
+      .score-card .team-name {
+        font-size: clamp(10px, 1.2vw, 14px);
+        font-weight: 700;
+      }
+      .score-card .team-score {
+        font-size: clamp(14px, 1.8vw, 20px);
+        font-weight: 900;
+        color: #ffd700;
+      }
+      #edit-btn {
+        padding: clamp(5px, 0.8vh, 9px) clamp(10px, 1.2vw, 16px);
+        border-radius: 10px;
+        background: #ffffff10;
+        border: 1px solid #ffffff25;
+        color: #aaa;
+        font-size: clamp(11px, 1.1vw, 14px);
+      }
+      #edit-btn:hover {
+        background: #ffffff20;
+        color: #fff;
+      }
+
+      /* ── PAGES ── */
+      .page {
+        flex: 1;
+        display: none;
+        overflow: auto;
+      }
+      .page.active {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── SETUP ── */
+      #setup-page {
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .setup-box {
+        background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+        border-radius: 24px;
+        padding: clamp(24px, 4vh, 40px) clamp(24px, 4vw, 48px);
+        border: 2px solid #ffd700;
+        box-shadow: 0 0 60px #ffd70022;
+        width: 100%;
+        max-width: 480px;
+      }
+      .setup-box h1 {
+        color: #ffd700;
+        font-size: clamp(18px, 2.5vw, 26px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        text-align: center;
+        margin: 10px 0 6px;
+      }
+      .setup-box p {
+        color: #888;
+        text-align: center;
+        font-size: 13px;
+        margin-bottom: 24px;
+      }
+      .label {
+        color: #ffd700;
+        font-size: 11px;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        display: block;
+      }
+      /* confirm dialog */
+      #confirm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #000000bb;
+        z-index: 500;
+        align-items: center;
+        justify-content: center;
+      }
+      #confirm-overlay.open {
+        display: flex;
+      }
+      .confirm-box {
+        background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+        border-radius: 20px;
+        padding: 32px 36px;
+        border: 2px solid #ff6b35;
+        box-shadow: 0 0 60px #ff6b3533;
+        max-width: 380px;
+        width: 90%;
+        text-align: center;
+      }
+      .confirm-box .c-icon {
+        font-size: 42px;
+        margin-bottom: 12px;
+      }
+      .confirm-box h3 {
+        color: #ff6b35;
+        font-size: 18px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+      .confirm-box p {
+        color: #aaa;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      .confirm-btns {
+        display: flex;
+        gap: 10px;
+      }
+      .confirm-stay {
+        flex: 1;
+        padding: 12px 0;
+        border-radius: 12px;
+        background: #69f0ae22;
+        border: 2px solid #69f0ae;
+        color: #69f0ae;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .confirm-leave {
+        flex: 1;
+        padding: 12px 0;
+        border-radius: 12px;
+        background: #ff444422;
+        border: 2px solid #ff4444;
+        color: #ff4444;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .team-input-wrap {
+        margin-bottom: 10px;
+      }
+      .team-input {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #ffffff10;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        border: 1.5px solid #ffffff20;
+        transition: border-color 0.2s;
+      }
+      .team-input:focus {
+        border-color: #ffd70088;
+      }
+      #start-btn {
+        width: 100%;
+        margin-top: 22px;
+        padding: 15px 0;
+        background: linear-gradient(90deg, #ffd700, #ff6b35);
+        border: none;
+        border-radius: 14px;
+        color: #0a0a1a;
+        font-size: clamp(15px, 1.8vw, 18px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        box-shadow: 0 4px 20px #ffd70044;
+        transition: transform 0.15s;
+      }
+      #start-btn:hover {
+        transform: scale(1.02);
+      }
+
+      /* ── BOARD ── */
+      #board-page {
+        padding: clamp(8px, 1.5vh, 16px);
+        justify-content: space-between;
+      }
+      #board-grid {
+        display: grid;
+        gap: clamp(4px, 0.8vw, 10px);
+        flex: 1;
+      }
+      .cat-header {
+        border-radius: clamp(8px, 1vw, 14px);
+        padding: clamp(8px, 1.5vh, 16px) 6px;
+        text-align: center;
+      }
+      .cat-header .cat-emoji {
+        font-size: clamp(16px, 2.5vw, 28px);
+      }
+      .cat-header .cat-name {
+        font-size: clamp(9px, 1.2vw, 13px);
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        margin-top: 4px;
+        word-break: keep-all;
+      }
+      .q-cell {
+        border-radius: clamp(8px, 1vw, 14px);
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .q-cell:not(.done):hover {
+        transform: scale(1.04);
+      }
+      .q-cell.done {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .q-cell:not(.done) {
+        cursor: pointer;
+      }
+      .q-cell .pts {
+        font-size: clamp(14px, 2.2vw, 26px);
+        font-weight: 900;
+        color: #ffd700;
+      }
+      .q-cell .done-icon {
+        font-size: clamp(12px, 1.8vw, 22px);
+      }
+      #active-team-bar {
+        padding: clamp(8px, 1.2vh, 14px) clamp(12px, 2vw, 20px);
+        border-radius: 12px;
+        text-align: center;
+        flex-shrink: 0;
+        margin-top: clamp(6px, 1vh, 12px);
+        transition: all 0.3s;
+      }
+      #active-team-bar span.label2 {
+        color: #aaa;
+        font-size: clamp(11px, 1.2vw, 14px);
+      }
+      #active-team-bar span.name {
+        font-weight: 800;
+        font-size: clamp(13px, 1.5vw, 17px);
+      }
+
+      /* ── QUESTION ── */
+      #question-page {
+        align-items: center;
+        justify-content: center;
+        padding: clamp(12px, 2vw, 24px);
+      }
+      .q-box {
+        background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+        border-radius: 22px;
+        padding: clamp(20px, 3vh, 36px) clamp(20px, 3vw, 40px);
+        width: 100%;
+        max-width: min(700px, 90vw);
+        border: 2px solid #ccc;
+        box-shadow: 0 0 60px #0003;
+      }
+      .q-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: clamp(12px, 2vh, 20px);
+      }
+      .q-cat-badge,
+      .q-pts-badge {
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: clamp(10px, 1.2vw, 13px);
+        font-weight: 700;
+      }
+      .q-type-tag {
+        margin-bottom: clamp(8px, 1.2vh, 14px);
+        font-size: clamp(9px, 1vw, 12px);
+        letter-spacing: 2px;
+        color: #888;
+        background: #ffffff0d;
+        padding: 3px 10px;
+        border-radius: 20px;
+        display: inline-block;
+      }
+      .q-text {
+        font-size: clamp(16px, 2.5vw, 26px);
+        font-weight: 700;
+        line-height: 1.5;
+        color: #fff;
+        margin-bottom: clamp(16px, 2.5vh, 28px);
+      }
+      .q-image {
+        width: 100%;
+        max-height: clamp(120px, 25vh, 300px);
+        object-fit: contain;
+        border-radius: 12px;
+        margin-bottom: clamp(12px, 2vh, 20px);
+        border: 1px solid #ffffff20;
+      }
+      /* multiple choice */
+      .opt-btn {
+        width: 100%;
+        padding: clamp(10px, 1.5vh, 14px) clamp(12px, 1.5vw, 18px);
+        border-radius: 11px;
+        background: #ffffff0d;
+        border: 2px solid #ffffff20;
+        color: #fff;
+        font-size: clamp(12px, 1.5vw, 15px);
+        font-weight: 600;
+        text-align: left;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+      }
+      .opt-btn:hover:not(:disabled) {
+        background: #ffffff18;
+        border-color: #ffffff40;
+      }
+      .opt-btn.correct {
+        background: #00e57622 !important;
+        border-color: #00e576 !important;
+        color: #00e576 !important;
+      }
+      .opt-btn.wrong {
+        background: #ff444422 !important;
+        border-color: #ff4444 !important;
+        color: #ff4444 !important;
+      }
+      .opt-btn .opt-label {
+        opacity: 0.5;
+        margin-right: 8px;
+      }
+      /* text answer */
+      .ans-input {
+        width: 100%;
+        padding: clamp(10px, 1.5vh, 14px) clamp(12px, 1.5vw, 16px);
+        border-radius: 11px;
+        background: #ffffff0d;
+        border: 2px solid #ffffff25;
+        color: #fff;
+        font-size: clamp(13px, 1.5vw, 16px);
+        outline: none;
+        margin-bottom: 10px;
+      }
+      .ans-input:focus {
+        border-color: #ffffff55;
+      }
+      .ans-btns {
+        display: flex;
+        gap: 8px;
+      }
+      .hint-btn {
+        padding: clamp(9px, 1.3vh, 12px) clamp(14px, 1.5vw, 20px);
+        border-radius: 10px;
+        background: #ffd70011;
+        border: 1px solid #ffd70044;
+        color: #ffd700;
+        font-size: clamp(11px, 1.2vw, 14px);
+      }
+      .hint-btn:hover {
+        background: #ffd70022;
+      }
+      .submit-btn {
+        flex: 1;
+        padding: clamp(9px, 1.3vh, 12px) 0;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #00e576, #00c466);
+        border: none;
+        color: #0a0a1a;
+        font-size: clamp(13px, 1.4vw, 15px);
+        font-weight: 800;
+      }
+      .submit-btn:disabled {
+        background: #ffffff0d;
+        color: #888;
+        cursor: default;
+      }
+      .hint-box {
+        margin-bottom: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #ffd70011;
+        border: 1px solid #ffd70044;
+        color: #ffd700;
+        font-size: clamp(11px, 1.2vw, 14px);
+      }
+      /* result */
+      .result-box {
+        margin-top: 14px;
+        padding: clamp(12px, 2vh, 20px);
+        border-radius: 14px;
+        text-align: center;
+      }
+      .result-box .r-icon {
+        font-size: clamp(24px, 3vw, 40px);
+      }
+      .result-box .r-text {
+        font-size: clamp(14px, 1.8vw, 20px);
+        font-weight: 900;
+        margin-top: 8px;
+      }
+      .result-box .r-answer {
+        color: #aaa;
+        margin-top: 6px;
+        font-size: clamp(11px, 1.3vw, 14px);
+      }
+      .skip-btn {
+        margin-top: 12px;
+        width: 100%;
+        padding: 9px 0;
+        background: transparent;
+        border: 1px solid #ffffff15;
+        color: #666;
+        border-radius: 10px;
+        font-size: clamp(10px, 1.1vw, 13px);
+      }
+      .skip-btn:hover {
+        border-color: #ffffff30;
+        color: #aaa;
+      }
+
+      /* ── FINAL ── */
+      #final-page {
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .final-box {
+        background: linear-gradient(135deg, #1a1a3e, #2d1b69);
+        border-radius: 24px;
+        padding: clamp(24px, 4vh, 40px) clamp(24px, 4vw, 48px);
+        border: 3px solid #ffd700;
+        box-shadow: 0 0 80px #ffd70033;
+        max-width: 500px;
+        width: 100%;
+        text-align: center;
+      }
+      .final-box h2 {
+        color: #ffd700;
+        font-size: clamp(18px, 2.5vw, 26px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin: 10px 0 4px;
+      }
+      .final-box p {
+        color: #888;
+        margin-bottom: 24px;
+        font-size: 13px;
+      }
+      .result-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: clamp(10px, 1.5vh, 14px) clamp(14px, 2vw, 20px);
+        border-radius: 12px;
+        margin-bottom: 8px;
+      }
+      .result-row .rr-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .result-row .rr-medal {
+        font-size: clamp(16px, 2vw, 22px);
+      }
+      .result-row .rr-name {
+        font-weight: 700;
+        font-size: clamp(13px, 1.5vw, 16px);
+      }
+      .result-row .rr-score {
+        font-size: clamp(16px, 2vw, 20px);
+        font-weight: 900;
+        color: #ffd700;
+      }
+      #replay-btn {
+        margin-top: 22px;
+        width: 100%;
+        padding: 14px 0;
+        background: linear-gradient(90deg, #ffd700, #ff6b35);
+        border: none;
+        border-radius: 14px;
+        color: #0a0a1a;
+        font-size: clamp(13px, 1.5vw, 16px);
+        font-weight: 900;
+        letter-spacing: 2px;
+      }
+      #replay-btn:hover {
+        opacity: 0.9;
+      }
+
+      /* ── MODAL OVERLAY ── */
+      #modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #00000099;
+        z-index: 200;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      #modal.open {
+        display: flex;
+      }
+      .modal-box {
+        background: linear-gradient(135deg, #12122a, #1e1a4a);
+        border-radius: 20px;
+        border: 2px solid #ffd70066;
+        width: 100%;
+        max-width: 680px;
+        max-height: 92vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 60px #ffd70033;
+      }
+      .modal-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid #ffffff15;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .modal-header h2 {
+        color: #ffd700;
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: 1px;
+      }
+      .modal-header p {
+        color: #888;
+        font-size: 12px;
+        margin-top: 3px;
+      }
+      .modal-header-btns {
+        display: flex;
+        gap: 8px;
+      }
+      .modal-cancel {
+        padding: 7px 14px;
+        border-radius: 9px;
+        background: #ffffff10;
+        border: 1px solid #ffffff20;
+        color: #aaa;
+        font-size: 13px;
+      }
+      .modal-save {
+        padding: 7px 16px;
+        border-radius: 9px;
+        background: linear-gradient(90deg, #ffd700, #ff6b35);
+        border: none;
+        color: #0a0a1a;
+        font-weight: 800;
+        font-size: 13px;
+      }
+      .modal-tabs {
+        display: flex;
+        border-bottom: 1px solid #ffffff15;
+        flex-shrink: 0;
+      }
+      .modal-tab {
+        padding: 10px 18px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #888;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .modal-tab.active {
+        color: #ffd700;
+        border-bottom-color: #ffd700;
+        background: #ffd70010;
+      }
+      .modal-body {
+        overflow-y: auto;
+        padding: 18px;
+        flex: 1;
+      }
+      .ed-label {
+        color: #ffd700;
+        font-size: 11px;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        display: block;
+      }
+      .ed-input {
+        width: 100%;
+        padding: 9px 13px;
+        border-radius: 9px;
+        background: #ffffff0d;
+        border: 1.5px solid #ffffff20;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+      }
+      .ed-input:focus {
+        border-color: #ffffff44;
+      }
+      textarea.ed-input {
+        resize: vertical;
+        min-height: 70px;
+      }
+      .ed-row {
+        margin-bottom: 14px;
+      }
+      .type-btns {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .type-btn {
+        flex: 1;
+        padding: 9px 0;
+        border-radius: 9px;
+        font-size: 12px;
+        background: #ffffff08;
+        border: 1.5px solid #ffffff20;
+        color: #888;
+      }
+      .type-btn.active {
+        background: #ffffff1a;
+        border-color: #fff;
+        color: #fff;
+      }
+      .opt-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .correct-toggle {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        flex-shrink: 0;
+        border: 2px solid #ffffff25;
+        background: #ffffff0d;
+        color: #888;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .correct-toggle.active {
+        border-color: #69f0ae;
+        background: #69f0ae22;
+        color: #69f0ae;
+      }
+      .selector-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .sel-btn {
+        padding: 5px 12px;
+        border-radius: 18px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #ffffff0d;
+        border: 1.5px solid #ffffff20;
+        color: #aaa;
+      }
+      .sel-btn.active {
+        border-color: currentColor;
+      }
+      .cat-ed-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+      }
+      .emoji-input {
+        width: 52px;
+        text-align: center;
+        font-size: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <div id="header">
+      <div id="header-logo">
+        <span class="icon">⚡</span>
+        <div>
+          <div class="title">Jeopardy Quiz</div>
+          <div class="sub">TEAM BUILDING EDITION</div>
+        </div>
+      </div>
+      <div id="score-bar">
+        <!-- score cards injected by JS -->
+        <button id="edit-btn" onclick="openEditor()">✏️ Засах</button>
+      </div>
+    </div>
+
+    <!-- SETUP PAGE -->
+    <div id="setup-page" class="page active">
+      <div class="setup-box">
+        <div style="text-align: center; font-size: 48px; margin-bottom: 4px">
+          🏆
+        </div>
+        <h1>ТОГЛООМ ЭХЛЭХ</h1>
+        <p>Багийн тоо болон нэрийг оруулна уу</p>
+
+        <label class="label">БАГИЙН ТОО</label>
+        <input
+          id="count-input"
+          type="number"
+          min="2"
+          max="20"
+          value="3"
+          class="team-input"
+          style="
+            width: 100%;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            color: #ffd700;
+            border-color: #ffd70066;
+          "
+          oninput="setCountFromInput(this.value)"
+          onfocus="this.style.borderColor = '#FFD700'"
+          onblur="this.style.borderColor = '#FFD70066'"
+        />
+
+        <div id="team-inputs"></div>
+
+        <button id="start-btn" onclick="startGame()">▶ ТОГЛООМ ЭХЛЭХ</button>
+      </div>
+    </div>
+
+    <!-- BOARD PAGE -->
+    <div id="board-page" class="page">
+      <div id="board-grid"></div>
+      <div id="active-team-bar">
+        <span class="label2">Одоо сонгох баг: </span>
+        <span class="name" id="active-team-name"></span>
+      </div>
+    </div>
+
+    <!-- QUESTION PAGE -->
+    <div id="question-page" class="page">
+      <div class="q-box" id="q-box">
+        <!-- injected -->
+      </div>
+    </div>
+
+    <!-- FINAL PAGE -->
+    <div id="final-page" class="page">
+      <div class="final-box">
+        <div style="font-size: clamp(36px, 5vw, 56px)">🏆</div>
+        <h2>ТОГЛООМ ДУУСАВ!</h2>
+        <p>Эцсийн дүн</p>
+        <div id="final-results"></div>
+        <button id="replay-btn" onclick="replayGame()">🔄 ДАХИН ТОГЛОХ</button>
+      </div>
+    </div>
+
+    <!-- CONFIRM LEAVE DIALOG -->
+    <div id="confirm-overlay">
+      <div class="confirm-box">
+        <div class="c-icon">⚠️</div>
+        <h3>Тоглоомоос гарах уу?</h3>
+        <p>
+          Хуудсыг шинэчлэх эсвэл хаавал тоглоомын явц
+          <strong style="color: #fff">бүрэн устана</strong>. Үргэлжлүүлэхийг
+          хүсвэл "Үлдэх" товч дарна уу.
+        </p>
+        <div class="confirm-btns">
+          <button class="confirm-stay" onclick="stayInGame()">✓ Үлдэх</button>
+          <button class="confirm-leave" onclick="leaveGame()">✗ Гарах</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITOR MODAL -->
+    <div id="modal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div>
+            <h2>✏️ TEMPLATE ЗАСАХ</h2>
+            <p>Аsuулт, ангилал, оноо бүгдийг өөрчилж болно</p>
+          </div>
+          <div class="modal-header-btns">
+            <button class="modal-cancel" onclick="closeEditor()">Болих</button>
+            <button class="modal-save" onclick="saveEditor()">
+              ✓ Хадгалах
+            </button>
+          </div>
+        </div>
+        <div class="modal-tabs">
+          <button class="modal-tab active" id="tab-q" onclick="switchTab('q')">
+            📝 Аsuулт
+          </button>
+          <button class="modal-tab" id="tab-cat" onclick="switchTab('cat')">
+            🏷️ Ангилал &amp; Оноо
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <script>
+      // ═══════════════════════════════════════════════════════════
+      // 🎯 ТОГЛООМЫН ӨГӨГДӨЛ — энд аsuулт нэмж, засна уу
+      // ═══════════════════════════════════════════════════════════
+
+      // АНГИЛАЛ — { id, label, emoji, color }
+      // color: hex өнгө
+      let CATEGORIES = [
+        {
+          id: "general",
+          label: "Ерөнхий мэдлэг",
+          emoji: "🤝",
+          color: "#FF6B35",
+        },
+        { id: "history", label: "Түүх & Соёл", emoji: "🏆", color: "#FFD700" },
+        { id: "movies", label: "Кино & Дуу", emoji: "🎬", color: "#E040FB" },
+        { id: "brain", label: "Тархи шалгах", emoji: "🧠", color: "#00E5FF" },
+        { id: "sport", label: "Спорт", emoji: "🎉", color: "#69F0AE" },
+        {
+          id: "iq",
+          label: "IQ & Танин мэдэхүй",
+          emoji: "⭐",
+          color: "#FF4081",
+        },
+        { id: "geo", label: "Газар зүй", emoji: "⭐", color: "#40C4FF" },
+        { id: "random", label: "Random асуулт", emoji: "⭐", color: "#B2FF59" },
+      ];
+
+      // ОНОО — мөр бүрийн оноо. Шинэ мөр нэмэхийн тулд тоо нэмнэ
+      let POINTS = [200, 400, 600, 800, 1000];
+
+      // АSUУЛТУУД
+      // Бүтэц:
+      //   type: "multiple"  → сонголтоос сонгох
+      //         "text"      → бичиж хариулах
+      //         "open"      → нээлттэй (хост зөв/буруу шийдэнэ)
+      //
+      //   multiple: q, options["A","B","C","D"], answer(0-based index), image("")
+      //   text:     q, answer(жижиг үсгээр), hint, image("")
+      //   open:     q, hint, image("")
+
+      let QUESTIONS = {
+        // ── 1. ЕРӨНХИЙ МЭДЛЭГ ──────────────────────────────────
+        general: {
+          200: {
+            type: "multiple",
+            q: "Сумогийн түүхэнд 63 дараалан ялалт байгуулсан Монгол тамирчин хэн бэ?",
+            options: [
+              "Асашёорюү Д.Дагвадорж 🇲🇳",
+              "Кёкүшюзан Б.Энхбат 🇲🇳",
+              "Хакүхо М.Даваажаргал 🇲🇳",
+              "Харумафүжи Д.Бямбадорж 🇲🇳",
+            ],
+            answer: 2,
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "Химийн хүснэгтийн 47 дугаар элемент аль нь вэ?",
+            options: ["Мөнгө (Ag)", "Алт (Au)", "Зэс (Cu)", "Платин (Pt)"],
+            answer: 0,
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "Хүний биед хэдэн яс байдаг вэ?",
+            options: ["186", "206", "216", "256"],
+            answer: 1,
+            image: "./img/human-skeleton.png",
+          },
+          800: {
+            type: "multiple",
+            q: "1992 оны Олимпийн Dream Team нь аль улсын баг байсан бэ?",
+            options: ["Канад 🇨🇦", "АНУ 🇺🇸", "Испани 🇪🇸", "Бразил 🇧🇷"],
+            answer: 1,
+            image: "",
+          },
+          1000: {
+            type: "text",
+            q: "Хоёр ихэрийн нэг нь сансрын хөлгөөр гэрлийн хурдтай ойролцоо хурдтай аялж яваад буцаж ирэхэд: Яагаад сансарт явсан ихэр нь дэлхий дээр үлдсэн ихрээс бага хөгширсөн байдаг вэ? Үүнийг физикийн онолоор тайлбарла",
+            answer: "Ихрүүдийн парадокс (Twin paradox)",
+            hint: "time dilation ба Харьцангуйн хөдөлгөөний зарчим",
+            image: "",
+          },
+        },
+
+        // ── 2. ТҮҮХ & СОЁЛ ──────────────────────────────────────
+        history: {
+          200: {
+            type: "multiple",
+            q: "Монгол улс хэдэн онд тусгаар тогтнолоо зарласан бэ? (Орчин үеийн)",
+            options: ["1911", "1921", "1945", "1988"],
+            answer: 0,
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "Монголын Их Эзэнт Гүрэн дэлхийн түүхэнд хамгийн их нутаг дэвсгэртэй байсан. Хэдэн сая км² байсан бэ?",
+            options: ["14 сая", "24 сая", "33 сая", "40 сая"],
+            answer: 1,
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "Хятадын их цагаан хэрэм нийт хэдэн км урттай вэ? (бүх хэсгийг нийлүүлбэл)",
+            options: ["8,851 км", "13,170 км", "21,196 км", "35,000 км"],
+            answer: 2,
+            image: "",
+          },
+          800: {
+            type: "text",
+            q: "Дэлхийн II дайн хэдэн онд эхэлсэн бэ?",
+            answer: "1939 он",
+            hint: "Герман улс Польш руу довтолсноор эхлэл болсон",
+            image: "",
+          },
+          1000: {
+            type: "multiple",
+            q: "Хэдэн онд Улаанбаатар хот уг нэрээ авсан бэ?",
+            options: ["1911", "1921", "1924", "1939"],
+            answer: 2,
+            image: "",
+          },
+        },
+
+        // ── 3. КИНО & ДУУ ───────────────────────────────────────
+        movies: {
+          200: {
+            type: "multiple",
+            q: '"Inception" (2010) кинонд Cobb хулгайлдаг зүйл юу вэ?',
+            options: [
+              "Мөнгө",
+              "Нууц санаа,бодол",
+              "Нууц баримт",
+              "Хиймэл оюун ухаан",
+            ],
+            answer: 1,
+            image: "./img/inception.png",
+          },
+          400: {
+            type: "multiple",
+            q: '"The Godfather" киноны эхний үйл явдал аль үеэр өрнөдөг вэ?',
+            options: [
+              "Дэлхийн I дайны дараа",
+              "1960-өөд оны Лос Анжелес",
+              "1940-өөд оны Нью-Йорк",
+              "1980-өөд оны Чикаго",
+            ],
+            answer: 2,
+            image: "./img/godfather.png",
+          },
+          600: {
+            type: "multiple",
+            q: '"Parasite" (2019) кино ямар томоохон шагнал авсан бэ?',
+            options: ["Оскар", "Эмми", "Golden Globe", "BAFTA"],
+            answer: 0,
+            image: "./img/parasite.png",
+          },
+          800: {
+            type: "multiple",
+            q: 'Michael Jackson-ий "Thriller" цомог хэдэн онд гарсан бэ?',
+            options: ["1979", "1982", "1985", "1987"],
+            answer: 1,
+            image: "./img/Michel.png",
+          },
+          1000: {
+            type: "text",
+            q: '"The Dark Knight" (2008) кинонд Joker-ийг тоглосон жүжигчин хэн бэ? Тэр ямар шагнал хүртсэн бэ?',
+            answer:
+              "Heath Ledger — Academy Award (Oscar) – Best Supporting Actor",
+            hint: "Joker дүрийг Heath Ledger маш өвөрмөц тоглосон.",
+            image: "./img/joker.png",
+          },
+        },
+
+        // ── 4. ТАРХИ ШАЛГАХ ─────────────────────────────────────
+        brain: {
+          200: {
+            type: "multiple",
+            q: "Хэрвээ 6 хүн 6 цагт 6 ажил хийвэл, 12 хүн 12 цагт хэдэн ажил хийх вэ?",
+            options: ["12", "24", "36", "6"],
+            answer: 1,
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "“Шаардлагатай” гэдгийг логикоор тэмдэглэхэд: A нь B-д шаардлагатай бол ямар тэмдэглэгээ зөв бэ?",
+            options: ["a → b", "b → a", "a ↔ b", "a ∧ b"],
+            answer: 1,
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "Хэрвээ бүх A нь B, зарим B нь C бол дараах мэдэгдлүүдийн аль нь заавал үнэн вэ?",
+            options: [
+              "Бүх A нь C",
+              "Зарим A нь C байна",
+              "Бүх C нь A",
+              "Зарим C нь B биш",
+            ],
+            answer: 1,
+            image: "",
+          },
+          800: {
+            type: "text",
+            q: "2-ийн 17 зэрэг хэд вэ?",
+            answer: "131,072",
+            hint: "2^17 = 131,072",
+            image: "",
+          },
+          1000: {
+            type: "text",
+            q: "Хэрвээ та сумны хурдаар нисдэг онгоц дотор сум харвавал тэр сум онгоцнооc гарах уу? (Физикийн талаас тайлбарла)",
+            answer: "тийм",
+            hint: "Харьцангуй хөдөлгөөний зарчим: нислэгийн дотор харвасан сум газраас харахад 2 дахин хурдан, онгоцноос гарна",
+            image: "",
+          },
+        },
+
+        // ── 5. СПОРТ ────────────────────────────────────────────
+        sport: {
+          200: {
+            type: "multiple",
+            q: "FIFA дэлхийн аварга шалгаруулалтад хамгийн олон удаа (5 удаа) аварга болсон улс аль вэ?",
+            options: ["Герман", "Аргентин", "Бразил", "Итали"],
+            answer: 2,
+            image: "",
+          },
+          400: {
+            type: "text",
+            q: "Олимпийн наадмын тугийн 5 бөгж ямар өнгөтэй вэ?",
+            answer: "Цэнхэр, шар, хар, ногоон, улаан",
+            hint: "Цэнхэр, шар, хар, ногоон, улаан",
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "NBA-д хамгийн олон MVP (Most Valuable Player) шагнал хүртсэн тоглогч хэн бэ?",
+            options: [
+              "LeBron James",
+              "Michael Jordan",
+              "Kareem Abdul-Jabbar",
+              "Bill Russell",
+            ],
+            answer: 2,
+            image: "",
+          },
+          800: {
+            type: "multiple",
+            q: "Н. Энхбат Азийн аварга болохдоо ямар жинд өрсөлдсөн бэ?",
+            options: [
+              "Хөнгөн жин (63.5кг)",
+              "Хагас дунд жин (67.5кг)",
+              "Дунд жин (75.5кг)",
+              "Хагас хүнд жин (81.5кг)",
+            ],
+            answer: 0,
+            image: "./img/boxer.png",
+          },
+          1000: {
+            type: "text",
+            q: "Тенисийн Grand Slam-ийн 4 тэмцээн аль нь вэ?",
+            answer:
+              "Australian Open AU, French Open, FR, Wimbledon GB, US Open US",
+            hint: "Эдгээр нь тенисийн хамгийн их тэмцээнүүд юм.",
+            image: "./img/tennis.png",
+          },
+        },
+
+        // ── 6. IQ & ТАНИН МЭДЭХҮЙ ──────────────────────────────
+        iq: {
+          200: {
+            type: "text",
+            q: "“Гэртээ” үг ямар нөхцөлөөр хувирсан бэ?",
+            answer: "Гэртээ → Гэртээ (байдлын тийн ялгал) + ээ (хамаатуулах)",
+            hint: "Гэртээ → Гэртээ (байдлын тийн ялгал) + ээ (хамаатуулах)",
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "Алдаатай бичсэн үийг олно уу",
+            options: ["Үнэ цэн", "эрвээхэй", "саримс", "орчихоод"],
+            answer: 3,
+            image: "",
+          },
+          600: {
+            type: "text",
+            q: "Тэнгэр гэдэг үгийг монгол бичгээр хэрхэн галигладаг вэ?",
+            answer: "Тэнгэр",
+            hint: "Тэнгэр",
+            image: "",
+          },
+          800: {
+            type: "text",
+            q: "Маавууз гэж юу гэсэн вэ?",
+            answer: "Амьтны үслэг арьсаар хийсэн өвлийн малгай",
+            hint: "Амьтны үслэг арьсаар хийсэн өвлийн малгай",
+            image: "",
+          },
+          1000: {
+            type: "text",
+            q: "Энэ юу үгийг уншина уу",
+            answer: "Хүмүүний",
+            hint: "Хүн",
+            image: "./img/m.png",
+          },
+        },
+
+        // ── 7. ГАЗАР ЗҮЙ ────────────────────────────────────────
+        geo: {
+          200: {
+            type: "multiple",
+            q: "Монгол улс хэдэн сумтай вэ?",
+            options: ["330", "332", "334", "335"],
+            answer: 0,
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "Дэлхийн хамгийн өндөр уул Эверест ямар улсын хилд оршдог вэ?",
+            options: [
+              "Зөвхөн Непал",
+              "Зөвхөн Энэтхэг",
+              "Непал ба Хятадын хилд",
+              "Непал ба Энэтхэгийн хилд",
+            ],
+            answer: 2,
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "Тайландын мөнгөн тэмдэгт?",
+            options: ["Rupee", "Yuan", "Baht", "Won"],
+            answer: 2,
+            hint: "Baht",
+            image: "",
+          },
+          800: {
+            type: "multiple",
+            q: "Дэлхийн хамгийн өндөр уул Эверест ямар улсын хилд оршдог вэ?",
+            options: [
+              "Зөвхөн Непал",
+              "Зөвхөн Хятад",
+              "Непал ба Хятадын хилд",
+              "Непал ба Энэтхэгийн хилд",
+            ],
+            answer: 2,
+            image: "",
+          },
+          1000: {
+            type: "multiple",
+            q: "Газрын зургийг хавтгай дээр дүрслэхэд аль проекц нь талбайг хамгийн бага гажуудуулдаг вэ?",
+            options: [
+              "Mercator",
+              "Peters (Gall-Peters)",
+              "Winkel Tripel",
+              "Robinson",
+            ],
+            answer: 1,
+            image: "",
+          },
+        },
+
+        // ── 8. RANDOM АСУУЛТ ────────────────────────────────────
+        random: {
+          200: {
+            type: "multiple",
+            q: "Интернетийг хэн зохион бүтээсэн бэ?",
+            options: [
+              "Bill Gates",
+              "Tim Berners-Lee",
+              "Steve Jobs",
+              "Elon Musk",
+            ],
+            answer: 1,
+            image: "",
+          },
+          400: {
+            type: "multiple",
+            q: "Хүний нүд зэрэгцээ ялгаж чадах өнгөний тоо хэдэн сая вэ?",
+            options: ["1 сая", "10 сая", "100 сая", "1 тэрбум"],
+            answer: 1,
+            image: "",
+          },
+          600: {
+            type: "multiple",
+            q: "Minecraft тоглоомыг аль улс анх бүтээсэн бэ?",
+            options: ["USA", "Japan", "Sweden", "Germany"],
+            answer: 2,
+            image: "./img/minecraft.png",
+          },
+          800: {
+            type: "text",
+            q: "2026 оны 7 сард нээлтээ хийх Spidarman киноны нэр юу вэ?",
+            answer: "Spider-Man: Brand New Day",
+            hint: "Brand New",
+            image: "./img/Spiderman.png",
+          },
+          1000: {
+            type: "text",
+            q: "Marvel кинонд гардаг Африкийн зохиомол улс юу вэ?",
+            answer: "Wakanda",
+            hint: "Wakanda нь Marvel Comics‑ийн зохиомол Африкийн улс болно.",
+            image: "./img/wakanda.png",
+          },
+        },
+      };
+
+      // ═══════════════════════════════════════════════════════════
+      // ТОГЛООМЫН ТӨЛӨВ
+      // ═══════════════════════════════════════════════════════════
+      const TEAM_COLORS = [
+        "#FF6B35",
+        "#00E5FF",
+        "#69F0AE",
+        "#FFD700",
+        "#E040FB",
+      ]; // legacy, use getTeamColor(i) instead
+      let teams = [],
+        answered = {},
+        activeTeam = 0,
+        currentQ = null,
+        teamCount = 3;
+      let edTab = "q",
+        edCat = "",
+        edPts = 0;
+      let edCats = [],
+        edQs = {},
+        edPts2 = [];
+
+      // ═══════════════════════════════════════════════════════════
+      // SETUP
+      // ═══════════════════════════════════════════════════════════
+      // ── ГАРАХАД БАТАЛГААЖУУЛАЛТ ──
+      let gameActive = false;
+      let pendingLeave = false;
+
+      window.addEventListener("beforeunload", function (e) {
+        if (gameActive) {
+          e.preventDefault();
+          e.returnValue = "";
+          // Custom dialog (browser allows native one too)
+          showConfirm();
+          return "";
+        }
+      });
+
+      // Intercept F5 / Ctrl+R
+      document.addEventListener("keydown", function (e) {
+        if (!gameActive) return;
+        const isRefresh =
+          e.key === "F5" ||
+          (e.ctrlKey && e.key === "r") ||
+          (e.metaKey && e.key === "r");
+        if (isRefresh) {
+          e.preventDefault();
+          showConfirm();
+        }
+      });
+
+      function showConfirm() {
+        document.getElementById("confirm-overlay").classList.add("open");
+      }
+      function stayInGame() {
+        document.getElementById("confirm-overlay").classList.remove("open");
+      }
+      function leaveGame() {
+        gameActive = false;
+        document.getElementById("confirm-overlay").classList.remove("open");
+        window.location.reload();
+      }
+
+      // ── БАГИЙН ТОО ──
+      function setCountFromInput(val) {
+        const n = Math.max(2, Math.min(20, parseInt(val) || 2));
+        teamCount = n;
+        renderTeamInputs();
+      }
+      function setCount(n) {
+        teamCount = n;
+        renderTeamInputs();
+      }
+      function getTeamColor(i) {
+        const palette = [
+          "#FF6B35",
+          "#00E5FF",
+          "#69F0AE",
+          "#FFD700",
+          "#E040FB",
+          "#FF4081",
+          "#40C4FF",
+          "#B2FF59",
+          "#FFAB40",
+          "#EA80FC",
+          "#F06292",
+          "#4DD0E1",
+          "#AED581",
+          "#FFD54F",
+          "#CE93D8",
+          "#EF9A9A",
+          "#80DEEA",
+          "#C5E1A5",
+          "#FFE082",
+          "#F48FB1",
+        ];
+        return palette[i % palette.length];
+      }
+      function renderTeamInputs() {
+        const wrap = document.getElementById("team-inputs");
+        const existing = wrap.querySelectorAll(".team-input");
+        const vals = Array.from(existing).map((x) => x.value);
+        wrap.innerHTML = "";
+        // scrollable if many teams
+        wrap.style.maxHeight = teamCount > 6 ? "260px" : "none";
+        wrap.style.overflowY = teamCount > 6 ? "auto" : "visible";
+        for (let i = 0; i < teamCount; i++) {
+          const col = getTeamColor(i);
+          wrap.innerHTML += `<div class="team-input-wrap">
+      <label class="label" style="color:${col}">БАГ ${i + 1}-ИЙН НЭР</label>
+      <input class="team-input" id="ti${i}" placeholder="Баг ${i + 1}" value="${vals[i] || ""}"
+        style="border-color:${col}44" onfocus="this.style.borderColor='${col}'" onblur="this.style.borderColor='${col}44'"/>
+    </div>`;
+        }
+      }
+      function startGame() {
+        teams = [];
+        for (let i = 0; i < teamCount; i++) {
+          const v =
+            document.getElementById("ti" + i)?.value.trim() || `Баг ${i + 1}`;
+          teams.push({ name: v, score: 0, color: getTeamColor(i) });
+        }
+        answered = {};
+        activeTeam = 0;
+        gameActive = true;
+        renderScoreBar();
+        renderBoard();
+        showPage("board");
+      }
+      renderTeamInputs();
+
+      // ═══════════════════════════════════════════════════════════
+      // SCORE BAR
+      // ═══════════════════════════════════════════════════════════
+      function renderScoreBar() {
+        const bar = document.getElementById("score-bar");
+        // keep edit btn
+        bar.innerHTML = "";
+        teams.forEach((t, i) => {
+          const isActive = i === activeTeam;
+          bar.innerHTML += `<div class="score-card" id="sc${i}"
+      style="background:${isActive ? t.color + "22" : "#ffffff10"};border-color:${isActive ? t.color : "#ffffff20"}">
+      <div class="team-turn" style="color:${isActive ? t.color : "transparent"};font-size:clamp(7px,0.8vw,10px)">▶ ОДОО</div>
+      <div class="team-name" style="color:${t.color}">${t.name}</div>
+      <div class="team-score">${t.score.toLocaleString()}</div>
+    </div>`;
+        });
+        bar.innerHTML += `<button id="edit-btn" onclick="openEditor()">✏️ Засах</button>`;
+      }
+      function updateScoreBar() {
+        teams.forEach((t, i) => {
+          const c = document.getElementById("sc" + i);
+          if (!c) return;
+          const isActive = i === activeTeam;
+          c.style.background = isActive ? t.color + "22" : "#ffffff10";
+          c.style.borderColor = isActive ? t.color : "#ffffff20";
+          c.querySelector(".team-turn").style.color = isActive
+            ? t.color
+            : "transparent";
+          c.querySelector(".team-score").textContent = t.score.toLocaleString();
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // BOARD
+      // ═══════════════════════════════════════════════════════════
+      function renderBoard() {
+        const grid = document.getElementById("board-grid");
+        const cols = CATEGORIES.length;
+        const rows = POINTS.length + 1; // +1 for header
+
+        grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+        grid.style.gridTemplateRows = `auto ${Array(POINTS.length).fill("1fr").join(" ")}`;
+        grid.innerHTML = "";
+
+        // headers
+        CATEGORIES.forEach((cat) => {
+          const d = document.createElement("div");
+          d.className = "cat-header";
+          d.style.background = `linear-gradient(135deg,${cat.color}22,${cat.color}11)`;
+          d.style.border = `2px solid ${cat.color}66`;
+          d.innerHTML = `<div class="cat-emoji">${cat.emoji}</div><div class="cat-name" style="color:${cat.color}">${cat.label}</div>`;
+          grid.appendChild(d);
+        });
+
+        // cells
+        POINTS.forEach((pts) => {
+          CATEGORIES.forEach((cat) => {
+            const key = `${cat.id}-${pts}`;
+            const done = !!answered[key];
+            const hasQ = !!(QUESTIONS[cat.id] && QUESTIONS[cat.id][pts]);
+            const d = document.createElement("div");
+            d.className = "q-cell" + (done ? " done" : "");
+            d.style.background = done
+              ? "#ffffff06"
+              : `linear-gradient(135deg,#1a1a3e,#2d1b69)`;
+            d.style.border = `2px solid ${done ? "#ffffff12" : cat.color + "55"}`;
+            d.style.boxShadow = done ? "none" : `0 4px 14px ${cat.color}22`;
+            if (!done && hasQ) {
+              d.innerHTML = `<span class="pts">${pts}</span>`;
+              d.addEventListener(
+                "mouseenter",
+                () => (d.style.transform = "scale(1.04)"),
+              );
+              d.addEventListener(
+                "mouseleave",
+                () => (d.style.transform = "scale(1)"),
+              );
+              d.addEventListener("click", () => openQuestion(cat.id, pts));
+            } else if (done) {
+              d.innerHTML = `<span class="done-icon">✓</span>`;
+            } else {
+              d.innerHTML = `<span class="pts" style="opacity:.3">—</span>`;
+            }
+            grid.appendChild(d);
+          });
+        });
+
+        // active team bar
+        const t = teams[activeTeam];
+        const bar = document.getElementById("active-team-bar");
+        bar.style.background = t.color + "15";
+        bar.style.border = `2px solid ${t.color}44`;
+        document.getElementById("active-team-name").textContent = t.name;
+        document.getElementById("active-team-name").style.color = t.color;
+
+        checkAllDone();
+      }
+
+      function checkAllDone() {
+        const total = CATEGORIES.length * POINTS.length;
+        const done = Object.keys(answered).length;
+        if (done >= total) setTimeout(showFinal, 400);
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // QUESTION
+      // ═══════════════════════════════════════════════════════════
+      function openQuestion(catId, pts) {
+        const qdata = QUESTIONS[catId]?.[pts];
+        if (!qdata) return;
+        const cat = CATEGORIES.find((c) => c.id === catId);
+        currentQ = { catId, pts, cat, ...qdata };
+        renderQuestion();
+        showPage("question");
+      }
+
+      function renderQuestion() {
+        const q = currentQ;
+        const box = document.getElementById("q-box");
+        box.style.borderColor = q.cat.color;
+        box.style.boxShadow = `0 0 60px ${q.cat.color}33`;
+
+        const typeLabel =
+          q.type === "multiple"
+            ? "🔘 СОНГОЛТООС СОНГОХ"
+            : "✍️ ХАРИУЛТАА ХЭЛНЭ ҮҮ";
+
+        const imgHtml = q.image
+          ? `<img src="${q.image}" class="q-image" alt="зураг" onerror="this.style.display='none'"/>`
+          : "";
+
+        let answerHtml = "";
+        if (q.type === "multiple") {
+          answerHtml = q.options
+            .map(
+              (opt, i) =>
+                `<button class="opt-btn" id="opt${i}" onclick="pickOption(${i})">
+        <span class="opt-label">${["A", "B", "C", "D"][i]}.</span>${opt}
+      </button>`,
+            )
+            .join("");
+        } else if (q.type === "text") {
+          // Зөв хариултыг нуусан байдалд харуулж, хост зөв/буруу шийдэнэ
+          answerHtml = `
+      <div id="answer-reveal" style="margin-bottom:14px">
+        <button class="hint-btn" style="width:100%;padding:12px;font-size:clamp(12px,1.3vw,15px)" onclick="revealAnswer()">👁 Зөв хариулт харах</button>
+      </div>
+      <div id="answer-hidden" style="display:none;margin-bottom:16px;padding:14px 18px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff20">
+        <div style="color:#aaa;font-size:11px;letter-spacing:1px;margin-bottom:6px">ЗӨВ ХАРИУЛТ</div>
+        <div style="color:#FFD700;font-size:clamp(15px,2vw,22px);font-weight:800">${q.answer}</div>
+        ${q.hint ? `<div style="color:#888;font-size:12px;margin-top:6px">💡 ${q.hint}</div>` : ""}
+      </div>
+      <div class="ans-btns">
+        <button class="opt-btn" style="flex:1;text-align:center;background:#00E57622;border-color:#00E576;color:#00E576;font-size:clamp(13px,1.5vw,16px);font-weight:700" onclick="openResult(true)">✓ Зөв</button>
+        <button class="opt-btn" style="flex:1;text-align:center;background:#ff444422;border-color:#ff4444;color:#ff4444;font-size:clamp(13px,1.5vw,16px);font-weight:700" onclick="openResult(false)">✗ Буруу</button>
+      </div>`;
+        } else {
+          // open
+          answerHtml = `
+      ${q.hint ? `<div class="hint-box">💡 ${q.hint}</div>` : ""}
+      <div class="ans-btns" style="margin-top:8px">
+        <button class="opt-btn" style="flex:1;text-align:center;background:#00E57622;border-color:#00E576;color:#00E576;font-size:clamp(13px,1.5vw,16px);font-weight:700" onclick="openResult(true)">✓ Зөв</button>
+        <button class="opt-btn" style="flex:1;text-align:center;background:#ff444422;border-color:#ff4444;color:#ff4444;font-size:clamp(13px,1.5vw,16px);font-weight:700" onclick="openResult(false)">✗ Буруу</button>
+      </div>`;
+        }
+
+        box.innerHTML = `
+    <div class="q-meta">
+      <div class="q-cat-badge" style="background:${q.cat.color}22;border:1px solid ${q.cat.color};color:${q.cat.color}">${q.cat.emoji} ${q.cat.label}</div>
+      <div class="q-pts-badge" style="background:#FFD70022;border:1px solid #FFD700;color:#FFD700">${q.pts} оноо</div>
+    </div>
+    <div class="q-type-tag">${typeLabel}</div>
+    ${imgHtml}
+    <div class="q-text">${q.q}</div>
+    <div id="answer-area">${answerHtml}</div>
+    <button class="skip-btn" id="skip-btn" onclick="skipQuestion()">Алгасах →</button>
+  `;
+      }
+
+      function revealAnswer() {
+        document.getElementById("answer-hidden").style.display = "block";
+        document.getElementById("answer-reveal").style.display = "none";
+      }
+
+      function pickOption(idx) {
+        const q = currentQ;
+        for (let i = 0; i < q.options.length; i++) {
+          const b = document.getElementById("opt" + i);
+          if (!b) continue;
+          b.onclick = null;
+          if (i === q.answer) b.classList.add("correct");
+          else if (i === idx) b.classList.add("wrong");
+        }
+        const correct = idx === q.answer;
+        showResult(correct);
+      }
+
+      function openResult(correct) {
+        showResult(correct);
+      }
+
+      function showResult(correct) {
+        document.getElementById("skip-btn").style.display = "none";
+        if (correct) teams[activeTeam].score += currentQ.pts;
+        updateScoreBar();
+
+        const area = document.getElementById("answer-area");
+        const correctDisplay =
+          currentQ.type === "multiple"
+            ? currentQ.options[currentQ.answer]
+            : currentQ.type === "text"
+              ? currentQ.answer
+              : "";
+        const resultHtml = `<div class="result-box" style="background:${correct ? "#00E57622" : "#ff444422"};border:2px solid ${correct ? "#00E576" : "#ff4444"}">
+    <div class="r-icon">${correct ? "🎉" : "❌"}</div>
+    <div class="r-text" style="color:${correct ? "#00E576" : "#ff4444"}">${correct ? "+" + currentQ.pts + " оноо! Зөв!" : "Буруу..."}</div>
+    ${!correct && correctDisplay ? `<div class="r-answer">Зөв хариулт: <strong style="color:#fff">${correctDisplay}</strong></div>` : ""}
+  </div>
+  <button class="skip-btn" style="display:block" onclick="finishQuestion()">Үргэлжлүүлэх →</button>`;
+
+        if (currentQ.type === "multiple") {
+          area.insertAdjacentHTML("beforeend", resultHtml);
+        } else {
+          area.innerHTML = resultHtml;
+        }
+      }
+
+      function skipQuestion() {
+        finishQuestion();
+      }
+
+      function finishQuestion() {
+        const key = `${currentQ.catId}-${currentQ.pts}`;
+        answered[key] = true;
+        activeTeam = (activeTeam + 1) % teams.length;
+        currentQ = null;
+        renderBoard();
+        updateScoreBar();
+        showPage("board");
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // FINAL
+      // ═══════════════════════════════════════════════════════════
+      function showFinal() {
+        const sorted = [...teams].sort((a, b) => b.score - a.score);
+        const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+        document.getElementById("final-results").innerHTML = sorted
+          .map(
+            (t, i) => `
+    <div class="result-row" style="background:${i === 0 ? "#FFD70015" : "#ffffff08"};border:2px solid ${i === 0 ? "#FFD700" : t.color + "44"}">
+      <div class="rr-left">
+        <span class="rr-medal">${medals[i]}</span>
+        <span class="rr-name" style="color:${i === 0 ? "#FFD700" : t.color}">${t.name}</span>
+      </div>
+      <span class="rr-score">${t.score.toLocaleString()}</span>
+    </div>`,
+          )
+          .join("");
+        showPage("final");
+      }
+
+      function replayGame() {
+        gameActive = false;
+        answered = {};
+        activeTeam = 0;
+        teams = [];
+        showPage("setup");
+        renderTeamInputs();
+        document.getElementById("score-bar").innerHTML =
+          `<button id="edit-btn" onclick="openEditor()">✏️ Засах</button>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // PAGE SWITCH
+      // ═══════════════════════════════════════════════════════════
+      function showPage(id) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(id + "-page").classList.add("active");
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // EDITOR MODAL
+      // ═══════════════════════════════════════════════════════════
+      function openEditor() {
+        edCats = JSON.parse(JSON.stringify(CATEGORIES));
+        edQs = JSON.parse(JSON.stringify(QUESTIONS));
+        edPts2 = [...POINTS];
+        edCat = edCats[0].id;
+        edPts = edPts2[0];
+        document.getElementById("modal").classList.add("open");
+        renderEditorBody();
+      }
+      function closeEditor() {
+        document.getElementById("modal").classList.remove("open");
+      }
+      function saveEditor() {
+        CATEGORIES = edCats;
+        POINTS = edPts2;
+        QUESTIONS = edQs;
+        closeEditor();
+        if (document.getElementById("board-page").classList.contains("active"))
+          renderBoard();
+      }
+      function switchTab(t) {
+        edTab = t;
+        document
+          .querySelectorAll(".modal-tab")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("tab-" + t).classList.add("active");
+        renderEditorBody();
+      }
+
+      function renderEditorBody() {
+        const body = document.getElementById("modal-body");
+        if (edTab === "q") renderQEditor(body);
+        else renderCatEditor(body);
+      }
+
+      function renderQEditor(body) {
+        // Cat selector
+        let catSel = `<div class="ed-row"><label class="ed-label">АНГИЛАЛ</label><div class="selector-row">`;
+        edCats.forEach((c) => {
+          catSel += `<button class="sel-btn${edCat === c.id ? " active" : ""}" style="color:${c.color};border-color:${edCat === c.id ? c.color : "#ffffff20"}" onclick="selCat('${c.id}')">${c.emoji} ${c.label}</button>`;
+        });
+        catSel += `</div></div>`;
+
+        // Pts selector
+        let ptsSel = `<div class="ed-row"><label class="ed-label">ОНОО</label><div class="selector-row">`;
+        edPts2.forEach((p) => {
+          ptsSel += `<button class="sel-btn${edPts === p ? " active" : ""}" style="color:${edPts === p ? "#FFD700" : "#aaa"};border-color:${edPts === p ? "#FFD700" : "#ffffff20"}" onclick="selPts(${p})">${p}</button>`;
+        });
+        ptsSel += `<button class="sel-btn" style="color:#69F0AE;border-color:#69F0AE44" onclick="addPtsRow()">＋ Мөр нэмэх</button>`;
+        ptsSel += `</div></div>`;
+
+        const q = (edQs[edCat] && edQs[edCat][edPts]) || {
+          type: "multiple",
+          q: "",
+          options: ["", "", "", ""],
+          answer: 0,
+          image: "",
+          hint: "",
+        };
+        const isMultiple = q.type === "multiple";
+        const isText = q.type === "text";
+
+        // Type selector
+        const typeSel = `<div class="ed-row"><label class="ed-label">АSUУЛТЫН ТӨРӨЛ</label>
+    <div class="type-btns">
+      <button class="type-btn${q.type === "multiple" ? " active" : ""}" onclick="setQField('type','multiple')">🔘 Сонголттой</button>
+      <button class="type-btn${q.type === "text" ? " active" : ""}" onclick="setQField('type','text')">✍️ Бичиж хариулах</button>
+      <button class="type-btn${q.type === "open" ? " active" : ""}" onclick="setQField('type','open')">🎤 Нээлттэй</button>
+    </div>
+  </div>`;
+
+        // Question text
+        const qText = `<div class="ed-row"><label class="ed-label">АSUУЛТ</label>
+    <textarea class="ed-input" onchange="setQField('q',this.value)" oninput="setQField('q',this.value)" placeholder="Аsuулт бичнэ үү...">${q.q || ""}</textarea>
+  </div>`;
+
+        // Image upload (local file → base64)
+        const imgPreview = q.image
+          ? `<img src="${q.image}" style="max-height:100px;border-radius:8px;margin-top:8px;border:1px solid #ffffff20;display:block"/>`
+          : "";
+        const imgField = `<div class="ed-row">
+    <label class="ed-label">ЗУРАГ (компьютерээс файл сонгох)</label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <label style="flex:1;padding:9px 14px;border-radius:9px;background:#ffffff0d;border:1.5px solid #ffffff20;color:#aaa;font-size:13px;cursor:pointer;text-align:center;transition:border-color .2s"
+        onmouseover="this.style.borderColor='#ffffff44'" onmouseout="this.style.borderColor='#ffffff20'">
+        📁 Зураг сонгох
+        <input type="file" accept="image/*" style="display:none" onchange="loadImageFile(this)"/>
+      </label>
+      ${q.image ? `<button onclick="setQField('image','');renderEditorBody()" style="padding:9px 12px;border-radius:9px;background:#ff444422;border:1px solid #ff4444;color:#ff8888;font-size:12px">✕ Устгах</button>` : ""}
+    </div>
+    ${imgPreview}
+  </div>`;
+
+        // Options (multiple)
+        let optFields = "";
+        if (isMultiple) {
+          const opts = q.options || ["", "", "", ""];
+          optFields = `<div class="ed-row"><label class="ed-label">СОНГОЛТУУД (✓ = зөв хариулт)</label>`;
+          opts.forEach((o, i) => {
+            optFields += `<div class="opt-row">
+        <button class="correct-toggle${q.answer === i ? " active" : ""}" onclick="setAnswer(${i})">${q.answer === i ? "✓" : ["A", "B", "C", "D"][i]}</button>
+        <input class="ed-input" value="${o}" placeholder="Сонголт ${["A", "B", "C", "D"][i]}" onchange="setOption(${i},this.value)" oninput="setOption(${i},this.value)"/>
+      </div>`;
+          });
+          // add/remove option
+          if (opts.length < 4)
+            optFields += `<button class="sel-btn" style="color:#69F0AE;border-color:#69F0AE44;margin-top:4px" onclick="addOption()">＋ Сонголт нэмэх</button>`;
+          if (opts.length > 2)
+            optFields += `<button class="sel-btn" style="color:#ff8888;border-color:#ff888844;margin-top:4px;margin-left:6px" onclick="removeOption()">－ Сонголт хасах</button>`;
+          optFields += `</div>`;
+        }
+
+        // Answer / hint (text)
+        let textFields = "";
+        if (isText) {
+          textFields = `
+      <div class="ed-row"><label class="ed-label">ЗӨВ ХАРИУЛТ</label>
+        <input class="ed-input" value="${q.answer || ""}" onchange="setQField('answer',this.value)" oninput="setQField('answer',this.value)" placeholder="зөв хариулт (жижиг үсгээр)"/>
+      </div>
+      <div class="ed-row"><label class="ed-label">САНАМЖ (hint)</label>
+        <input class="ed-input" value="${q.hint || ""}" onchange="setQField('hint',this.value)" oninput="setQField('hint',this.value)" placeholder="Санамж..."/>
+      </div>`;
+        }
+
+        // Open hint
+        let openFields = "";
+        if (q.type === "open") {
+          openFields = `<div class="ed-row"><label class="ed-label">НЭМЭЛТ МЭДЭЭЛЭЛ (optional)</label>
+      <input class="ed-input" value="${q.hint || ""}" onchange="setQField('hint',this.value)" oninput="setQField('hint',this.value)" placeholder="Нэмэлт тайлбар..."/>
+    </div>`;
+        }
+
+        body.innerHTML =
+          catSel +
+          ptsSel +
+          typeSel +
+          qText +
+          imgField +
+          optFields +
+          textFields +
+          openFields;
+      }
+
+      function renderCatEditor(body) {
+        let html = `<div style="color:#aaa;font-size:13px;margin-bottom:14px">Ангилал нэмэх, засах, устгах боломжтой. Оноог мөн тохируулна.</div>`;
+
+        // Points editor
+        html += `<div class="ed-row"><label class="ed-label">ОНОО (мөр бүрийн оноо)</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">`;
+        edPts2.forEach((p, i) => {
+          html += `<div style="display:flex;gap:4px;align-items:center">
+      <input class="ed-input" style="width:70px" type="number" value="${p}" onchange="edPts2[${i}]=+this.value"/>
+      <button onclick="edPts2.splice(${i},1);renderEditorBody()" style="background:#ff444422;border:1px solid #ff4444;color:#ff8888;border-radius:6px;padding:4px 8px;font-size:12px">✕</button>
+    </div>`;
+        });
+        html += `<button onclick="edPts2.push((edPts2[edPts2.length-1]||1000)+200);renderEditorBody()" style="background:#69F0AE22;border:1px solid #69F0AE;color:#69F0AE;border-radius:8px;padding:6px 12px;font-size:12px">＋ Мөр</button>`;
+        html += `</div></div>`;
+
+        // Category editor
+        html += `<label class="ed-label">АНГИЛЛУУД</label>`;
+        edCats.forEach((c, i) => {
+          html += `<div class="cat-ed-row" style="background:${c.color}11;border:1.5px solid ${c.color}44">
+      <input class="ed-input emoji-input" value="${c.emoji}" oninput="edCats[${i}].emoji=this.value;renderEditorBody()"/>
+      <input class="ed-input" style="flex:1" value="${c.label}" oninput="edCats[${i}].label=this.value"/>
+      <input type="color" value="${c.color}" oninput="edCats[${i}].color=this.value;renderEditorBody()" style="width:36px;height:36px;border:none;background:none;cursor:pointer;border-radius:6px"/>
+      ${edCats.length > 2 ? `<button onclick="edCats.splice(${i},1);renderEditorBody()" style="background:#ff444422;border:1px solid #ff4444;color:#ff8888;border-radius:6px;padding:4px 8px;font-size:12px">✕</button>` : ""}
+    </div>`;
+        });
+        if (edCats.length < 8) {
+          html += `<button onclick="edCats.push({id:'cat'+Date.now(),label:'Шинэ ангилал',emoji:'⭐',color:'#aaaaaa'});renderEditorBody()" style="background:#69F0AE22;border:1px solid #69F0AE;color:#69F0AE;border-radius:10px;padding:8px 16px;font-size:13px;margin-top:6px">＋ Ангилал нэмэх</button>`;
+        }
+
+        body.innerHTML = html;
+      }
+
+      function selCat(id) {
+        edCat = id;
+        edPts = edPts2[0];
+        renderEditorBody();
+      }
+      function selPts(p) {
+        edPts = p;
+        renderEditorBody();
+      }
+      function addPtsRow() {
+        const last = edPts2[edPts2.length - 1] || 1000;
+        edPts2.push(last + 200);
+        edPts = last + 200;
+        if (!edQs[edCat]) edQs[edCat] = {};
+        edQs[edCat][edPts] = {
+          type: "multiple",
+          q: "",
+          options: ["", "", "", ""],
+          answer: 0,
+          image: "",
+          hint: "",
+        };
+        renderEditorBody();
+      }
+      function getEdQ() {
+        if (!edQs[edCat]) edQs[edCat] = {};
+        if (!edQs[edCat][edPts])
+          edQs[edCat][edPts] = {
+            type: "multiple",
+            q: "",
+            options: ["", "", "", ""],
+            answer: 0,
+            image: "",
+            hint: "",
+          };
+        return edQs[edCat][edPts];
+      }
+      function setQField(f, v) {
+        getEdQ()[f] = v;
+      }
+      function setOption(i, v) {
+        const o = getEdQ();
+        if (!o.options) o.options = [];
+        o.options[i] = v;
+      }
+      function setAnswer(i) {
+        getEdQ().answer = i;
+        renderEditorBody();
+      }
+      function addOption() {
+        const o = getEdQ();
+        if (!o.options) o.options = [];
+        if (o.options.length < 4) o.options.push("");
+        renderEditorBody();
+      }
+      function removeOption() {
+        const o = getEdQ();
+        if (o.options && o.options.length > 2) {
+          o.options.pop();
+          if (o.answer >= o.options.length) o.answer = 0;
+        }
+        renderEditorBody();
+      }
+
+      // ── ЗУРАГ ФАЙЛААС УНШИЖ BASE64 БОЛГОХ ──
+      function loadImageFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          setQField("image", e.target.result);
+          renderEditorBody();
+        };
+        reader.readAsDataURL(file);
+      }
+    </script>
+  </body>
+</html>
